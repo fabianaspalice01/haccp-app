@@ -7,10 +7,11 @@ import {
 } from 'react-native';
 import { login } from '../services/auth';
 
-export default function LoginScreen() {
-  const [email, setEmail]       = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading]   = useState(false);
+export default function LoginScreen({ navigation }) {
+  const [email, setEmail]         = useState('');
+  const [password, setPassword]   = useState('');
+  const [loading, setLoading]     = useState(false);
+  const [showPass, setShowPass]   = useState(false);
 
   async function handleLogin() {
     if (!email || !password) {
@@ -21,7 +22,15 @@ export default function LoginScreen() {
     try {
       await login(email.trim(), password);
     } catch (e) {
-      Alert.alert('Accesso negato', 'Email o password non validi');
+      const msg = {
+        'auth/invalid-credential': 'Email o password non corretti.',
+        'auth/wrong-password':     'Password non corretta.',
+        'auth/user-not-found':     'Nessun account trovato con questa email.',
+        'auth/user-disabled':      'Account disabilitato.',
+        'auth/too-many-requests':  'Troppi tentativi. Riprova tra qualche minuto.',
+        'auth/network-request-failed': 'Errore di rete. Controlla la connessione.',
+      }[e.code] ?? `Errore: ${e.code ?? e.message}`;
+      Alert.alert('Accesso negato', msg);
     } finally {
       setLoading(false);
     }
@@ -47,14 +56,21 @@ export default function LoginScreen() {
           autoCorrect={false}
           placeholderTextColor="#aaa"
         />
-        <TextInput
-          style={s.input}
-          placeholder="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholderTextColor="#aaa"
-        />
+        <View style={s.inputRow}>
+          <TextInput
+            style={s.inputFlex}
+            placeholder="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPass}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholderTextColor="#aaa"
+          />
+          <TouchableOpacity onPress={() => setShowPass(v => !v)} style={s.eye}>
+            <Text style={s.eyeIcon}>{showPass ? '🙈' : '👁️'}</Text>
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
           style={s.btn}
@@ -66,6 +82,10 @@ export default function LoginScreen() {
             ? <ActivityIndicator color="#fff" />
             : <Text style={s.btnText}>Accedi</Text>
           }
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} activeOpacity={0.7}>
+          <Text style={s.forgot}>Password dimenticata?</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
@@ -79,6 +99,11 @@ const s = StyleSheet.create({
   title:     { fontSize: 26, fontWeight: '700', color: '#111', textAlign: 'center' },
   sub:       { fontSize: 14, color: '#888', textAlign: 'center', marginBottom: 12 },
   input:     { backgroundColor: '#fff', borderRadius: 10, padding: 14, fontSize: 15, borderWidth: 0.5, borderColor: '#ddd', color: '#111' },
+  inputRow:  { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 10, borderWidth: 0.5, borderColor: '#ddd' },
+  inputFlex: { flex: 1, padding: 14, fontSize: 15, color: '#111' },
+  eye:       { padding: 14 },
+  eyeIcon:   { fontSize: 18 },
   btn:       { backgroundColor: '#185FA5', borderRadius: 10, padding: 16, alignItems: 'center', marginTop: 8 },
   btnText:   { color: '#fff', fontSize: 16, fontWeight: '600' },
+  forgot:    { color: '#185FA5', textAlign: 'center', fontSize: 14, marginTop: 4 },
 });

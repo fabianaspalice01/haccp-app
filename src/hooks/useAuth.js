@@ -17,7 +17,8 @@ export function AuthProvider({ children }) {
           setUser(firebaseUser);
           setProfile(prof);
         } catch (e) {
-          setUser(null);
+          // profilo non leggibile: l'utente è autenticato ma senza profilo
+          setUser(firebaseUser);
           setProfile(null);
         }
       } else {

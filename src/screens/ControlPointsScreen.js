@@ -29,18 +29,24 @@ export default function ControlPointsScreen() {
   const qrRef = useRef(null);
 
   // form
-  const [name, setName]     = useState('');
-  const [type, setType]     = useState(TYPES[0]);
-  const [minT, setMinT]     = useState('0');
-  const [maxT, setMaxT]     = useState('4');
-  const [saving, setSaving] = useState(false);
+  const [name, setName]         = useState('');
+  const [type, setType]         = useState(TYPES[0]);
+  const [minT, setMinT]         = useState('0');
+  const [maxT, setMaxT]         = useState('4');
+  const [scheduleTime, setScheduleTime] = useState('09:00');
+  const [saving, setSaving]     = useState(false);
 
   async function load() {
-    if (!profile?.sedeId) return;
+    if (!profile?.sedeId) { setLoading(false); return; }
     setLoading(true);
-    const snap = await getDocs(collection(db, 'sedi', profile.sedeId, 'controlPoints'));
-    setPoints(snap.docs.map(d => ({ docId: d.id, ...d.data() })));
-    setLoading(false);
+    try {
+      const snap = await getDocs(collection(db, 'sedi', profile.sedeId, 'controlPoints'));
+      setPoints(snap.docs.map(d => ({ docId: d.id, ...d.data() })));
+    } catch (e) {
+      Alert.alert('Errore', 'Impossibile caricare i punti di controllo. Controlla le regole Firestore.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => { load(); }, [profile?.sedeId]);
@@ -58,6 +64,7 @@ export default function ControlPointsScreen() {
     setType(TYPES[0]);
     setMinT('0');
     setMaxT('4');
+    setScheduleTime('09:00');
   }
 
   async function handleAdd() {
@@ -80,6 +87,7 @@ export default function ControlPointsScreen() {
         typeLabel: type.label,
         icon: type.icon,
         threshold: { min, max },
+        scheduleTime: scheduleTime.trim() || '09:00',
         qrCode,
         createdAt: new Date().toISOString(),
       };
@@ -255,6 +263,16 @@ export default function ControlPointsScreen() {
                   />
                 </View>
               </View>
+
+              <Text style={s.label}>Orario controllo</Text>
+              <TextInput
+                style={s.input}
+                placeholder="Es. 09:00"
+                placeholderTextColor="#aaa"
+                value={scheduleTime}
+                onChangeText={setScheduleTime}
+                keyboardType="numbers-and-punctuation"
+              />
 
               <TouchableOpacity
                 style={[s.saveBtn, saving && { opacity: 0.6 }]}

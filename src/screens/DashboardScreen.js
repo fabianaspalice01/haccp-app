@@ -14,7 +14,7 @@ import { format, subDays } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { logout } from '../services/auth';
 
-export default function DashboardScreen() {
+export default function DashboardScreen({ navigation }) {
     const { profile } = useAuth();
     const [records, setRecords] = useState([]);
     const [selectedDate, setSelectedDate] = useState(new Date());
@@ -58,13 +58,22 @@ export default function DashboardScreen() {
                     <Text style={s.headerTitle}>Riepilogo</Text>
                     <Text style={s.headerSub}>{profile?.sedeName}</Text>
                 </View>
-                <TouchableOpacity
-                    style={s.logoutBtn}
-                    onPress={() => logout()}
-                    activeOpacity={0.7}
-                >
-                    <Text style={s.logoutIcon}>⎋</Text>
-                </TouchableOpacity>
+                <View style={s.headerActions}>
+                    <TouchableOpacity
+                        style={s.iconBtn}
+                        onPress={() => navigation.navigate('CreateAccount')}
+                        activeOpacity={0.7}
+                    >
+                        <Text style={s.iconBtnText}>👤+</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={s.iconBtn}
+                        onPress={() => logout()}
+                        activeOpacity={0.7}
+                    >
+                        <Text style={s.logoutIcon}>Esci</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
 
             <ScrollView
@@ -244,6 +253,8 @@ const s = StyleSheet.create({
     emptyIcon: { fontSize: 40 },
     emptyTitle: { fontSize: 16, fontWeight: '600', color: '#333' },
     emptySub: { fontSize: 13, color: '#888' },
-    logoutBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#f0f0f0', alignItems: 'center', justifyContent: 'center' },
-    logoutIcon: { fontSize: 18, color: '#888' },
+    headerActions: { flexDirection: 'row', gap: 8 },
+    iconBtn:    { width: 36, height: 36, borderRadius: 18, backgroundColor: '#f0f0f0', alignItems: 'center', justifyContent: 'center' },
+    logoutIcon: { fontSize: 12, fontWeight: '600', color: '#888' },
+    iconBtnText:{ fontSize: 14 },
 });

@@ -13,7 +13,8 @@ import { it } from 'date-fns/locale';
 
 export default function HomeScreen({ navigation }) {
   const { profile, user } = useAuth();
-  const [records, setRecords] = useState([]);
+  const [records, setRecords]             = useState([]);
+  const [controlPoints, setControlPoints] = useState([]);
 
   // Ascolta in tempo reale i controlli completati oggi
   useEffect(() => {
@@ -29,8 +30,35 @@ export default function HomeScreen({ navigation }) {
     return unsub;
   }, [profile?.sedeId]);
 
+  // Ascolta in tempo reale i punti di controllo (frigo, cella, ecc.)
+  useEffect(() => {
+    if (!profile?.sedeId) return;
+    const unsub = onSnapshot(
+      collection(db, 'sedi', profile.sedeId, 'controlPoints'),
+      snap => setControlPoints(snap.docs.map(d => ({ docId: d.id, ...d.data() })))
+    );
+    return unsub;
+  }, [profile?.sedeId]);
+
+  // Converte i control point in task dinamici
+  const cpTasks = controlPoints.map(cp => ({
+    id: cp.qrCode,
+    title: `Temperatura ${cp.name}`,
+    icon: cp.icon,
+    color: '#E1F5EE',
+    location: cp.name,
+    scheduleTime: cp.scheduleTime ?? '09:00',
+    qrCode: cp.qrCode,
+    temperatura: true,
+    threshold: cp.threshold,
+    anomalyReasons: ['Porta lasciata aperta', 'Guasto tecnico', 'Carico eccessivo', 'Altro'],
+    anomalyActions: ['Merce spostata in altro frigo', 'Chiamata tecnico', 'Avvisato responsabile', 'Merce smaltita'],
+  }));
+
+  const allTasks = [...DEFAULT_TASKS, ...cpTasks];
+
   // Calcola lo stato di ogni scheda
-  const tasks = DEFAULT_TASKS.map(task => {
+  const tasks = allTasks.map(task => {
     const done = records.find(r => r.taskId === task.id);
     if (done) return { ...task, status: 'done', record: done };
 

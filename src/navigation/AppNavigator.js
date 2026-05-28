@@ -7,6 +7,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { useAuth }              from '../hooks/useAuth';
 import LoginScreen              from '../screens/LoginScreen';
+import ForgotPasswordScreen     from '../screens/ForgotPasswordScreen';
+import CreateAccountScreen      from '../screens/CreateAccountScreen';
 import HomeScreen               from '../screens/HomeScreen';
 import TaskScreen               from '../screens/TaskScreen';
 import DoneScreen               from '../screens/DoneScreen';
@@ -73,6 +75,7 @@ function AppStack() {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Main" component={MainTabs} />
       <Stack.Screen name="Task" component={TaskScreen} />
+      <Stack.Screen name="CreateAccount" component={CreateAccountScreen} />
       <Stack.Screen
         name="Done"
         component={DoneScreen}
@@ -92,6 +95,7 @@ export default function AppNavigator() {
         : (
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
           </Stack.Navigator>
         )
       }

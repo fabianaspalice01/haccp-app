@@ -4,7 +4,7 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyD0U6mSgHZ_k0X49jlWAaGFwplfzrRwwcM",
   authDomain: "haccp-app-34bfe.firebaseapp.com",
   projectId: "haccp-app-34bfe",
